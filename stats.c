@@ -2,7 +2,7 @@
 #include "serial.h"
 #include <stdint.h>
 
-#define MAX_SAMPLES 10100
+#define MAX_SAMPLES 1100
 
 static uint32_t s_proc[MAX_SAMPLES];
 static uint32_t s_door[MAX_SAMPLES];

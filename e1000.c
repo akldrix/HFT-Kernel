@@ -178,7 +178,7 @@ void e1000_poll_rx() {
     uint8_t *packet_data =
         (uint8_t *)(uintptr_t)rx_ring[rx_current_idx].buffer_addr;
 
-#ifndef BENCH
+#ifdef BENCH
     console_print("[NET] Size of received packet: ");
     console_print_dec(len);
     console_print("\n");
@@ -215,7 +215,7 @@ void e1000_poll_rx() {
         char *payload = (char *)udp + sizeof(udp_header_t);
         uint16_t payload_len = ntohs(udp->len) - sizeof(udp_header_t);
 
-#ifndef BENCH
+#ifdef BENCH
         console_print("Incoming UDP Detectced\n");
         console_print("Port: ");
         console_print_dec(ntohs(udp->dest_port));
@@ -225,7 +225,7 @@ void e1000_poll_rx() {
           dhcp_handle_packet((dhcp_packet_t *)payload, payload_len);
         } else if (ntohs(udp->dest_port) == 5555 && dhcp_state == DHCP_BOUND &&
                    ip_equal(ip->dest_ip, my_ip)) {
-#ifndef BENCH
+#ifdef BENCH
           console_print("[UDP] From: ");
           console_print_ip(ip->src_ip);
           console_print(":");
@@ -277,11 +277,13 @@ void e1000_poll_rx() {
 
       if (opcode == ARP_OP_REQUEST && dhcp_state == DHCP_BOUND &&
           ip_equal(arp->dest_ip, my_ip)) {
+#ifdef BENCH
         console_print("[ARP]Found ");
         console_print_ip(arp->dest_ip);
         console_print(". Send a message to  ");
         console_print_ip(arp->sender_ip);
         console_print(".\n");
+#endif
 
         for (int i = 0; i < 6; ++i) {
           eth->dest_mac[i] = eth->src_mac[i];
