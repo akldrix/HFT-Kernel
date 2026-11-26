@@ -178,11 +178,12 @@ void e1000_poll_rx() {
     uint8_t *packet_data =
         (uint8_t *)(uintptr_t)rx_ring[rx_current_idx].buffer_addr;
 
-#ifdef BENCH
+#ifndef BENCH
     console_print("[NET] Size of received packet: ");
     console_print_dec(len);
     console_print("\n");
 #endif
+
     ethernet_header_t *eth = (ethernet_header_t *)packet_data;
 
     // console_print("SRC MAC: ");
@@ -215,7 +216,7 @@ void e1000_poll_rx() {
         char *payload = (char *)udp + sizeof(udp_header_t);
         uint16_t payload_len = ntohs(udp->len) - sizeof(udp_header_t);
 
-#ifdef BENCH
+#ifndef BENCH
         console_print("Incoming UDP Detectced\n");
         console_print("Port: ");
         console_print_dec(ntohs(udp->dest_port));
@@ -225,7 +226,7 @@ void e1000_poll_rx() {
           dhcp_handle_packet((dhcp_packet_t *)payload, payload_len);
         } else if (ntohs(udp->dest_port) == 5555 && dhcp_state == DHCP_BOUND &&
                    ip_equal(ip->dest_ip, my_ip)) {
-#ifdef BENCH
+#ifndef BENCH
           console_print("[UDP] From: ");
           console_print_ip(ip->src_ip);
           console_print(":");
@@ -233,6 +234,15 @@ void e1000_poll_rx() {
           console_print(", payload length: ");
           console_print_dec(payload_len);
           console_print("\n");
+
+          console_print("Payload: ");
+          for (int i = 0; i < payload_len; ++i) {
+            if (payload[i] >= 32 && payload[i] <= 126) {
+              console_print_char(payload[i]);
+            }
+          }
+          console_print("\n");
+
 #endif
 
           for (int i = 0; i < 6; ++i) {
@@ -253,7 +263,9 @@ void e1000_poll_rx() {
 
           e1000_send_packet(packet_data,
                             sizeof(ethernet_header_t) + ntohs(ip->total_len));
+#ifdef BENCH
           console_print("[UDP] Echo sent\n");
+#endif
 #ifdef BENCH
           stats_add((uint32_t)(tx_tsc_before - t0),
                     (uint32_t)(tx_tsc_after - tx_tsc_before));
@@ -277,7 +289,7 @@ void e1000_poll_rx() {
 
       if (opcode == ARP_OP_REQUEST && dhcp_state == DHCP_BOUND &&
           ip_equal(arp->dest_ip, my_ip)) {
-#ifdef BENCH
+#ifndef BENCH
         console_print("[ARP]Found ");
         console_print_ip(arp->dest_ip);
         console_print(". Send a message to  ");

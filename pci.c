@@ -36,7 +36,7 @@ void enable_pci_bus_mastering(uint8_t bus, uint8_t slot, uint8_t func) {
   write_pci_config_32(bus, slot, func, 0x04, cmd);
 }
 
-void pci_scan() {
+uint32_t pci_scan() {
   console_print("[PCI] Scanning bus for devices\n");
   for (uint16_t bus = 0; bus < 256; bus++) {
     for (uint8_t slot = 0; slot < 32; slot++) {
@@ -71,9 +71,10 @@ void pci_scan() {
         //   console_print("\n");
         // }
 
-        return;
+        return ((uint32_t)bus << 8) | slot;
       }
     }
   }
   console_print("[PCI] ERROR! Cannot find the e1000 NIC");
+  return -1;
 }

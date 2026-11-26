@@ -23,7 +23,7 @@ static void console_scroll(void) {
     }
   }
   for (int x = 0; x < W_WIDTH; x++) {
-    vga_buffer[(W_HEIGHT - 1) * W_WIDTH + x] = (uint16_t)' ' | (0xFF < 8);
+    vga_buffer[(W_HEIGHT - 1) * W_WIDTH + x] = (uint16_t)' ' | (0x0F << 8);
   }
 }
 

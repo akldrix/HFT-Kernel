@@ -55,27 +55,30 @@ void kernel_main(void) {
   // } else {
   //   console_print("[SUCCESS] Allocated 64 bytes successfuly!\n");
   // }
-  uint8_t bus = 0;
-  uint8_t slot = 3;
+  uint32_t pci_loc = pci_scan();
+  if (pci_loc >= 0) {
+    uint8_t bus = (pci_loc >> 8) & 0xFF;
+    uint8_t slot = pci_loc & 0xFF;
 
-  uintptr_t bar0 = get_pci_bar0(bus, slot, 0);
+    uintptr_t bar0 = get_pci_bar0(bus, slot, 0);
 
-  enable_pci_bus_mastering(bus, slot, 0);
+    enable_pci_bus_mastering(bus, slot, 0);
 
-  e1000_init(bar0, &kernel_alloc);
+    e1000_init(bar0, &kernel_alloc);
 
-  dhcp_send_discover();
+    dhcp_send_discover();
 
-  // console_print("Entering the loop: \n");
-  // uint32_t heartbeat = 0;
+    // console_print("Entering the loop: \n");
+    // uint32_t heartbeat = 0;
 
-  while (1) {
-    e1000_poll_rx();
+    while (1) {
+      e1000_poll_rx();
 
-    // heartbeat++;
-    // if (heartbeat == 10000000) {
-    //   console_print(".");
-    //   heartbeat = 0;
-    // }
+      // heartbeat++;
+      // if (heartbeat == 10000000) {
+      //   console_print(".");
+      //   heartbeat = 0;
+      // }
+    }
   }
 }

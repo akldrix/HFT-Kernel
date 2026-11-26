@@ -64,7 +64,7 @@ typedef struct __attribute__((packed)) {
   uint16_t length;
   uint8_t cso;
   uint8_t cmd;
-  uint8_t status;
+  volatile uint8_t status;
   uint8_t css;
   uint16_t special;
 } e1000_tx_desc;

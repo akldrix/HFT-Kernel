@@ -10,7 +10,6 @@ static uint32_t s_count = 0;
 
 void stats_add(uint32_t proc, uint32_t door) {
   if (s_count >= MAX_SAMPLES) {
-    stats_dump();
     return;
   }
   s_proc[s_count] = proc;
